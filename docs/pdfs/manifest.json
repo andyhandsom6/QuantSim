@@ -1,0 +1,242 @@
+{
+  "000975-2022.pdf": {
+    "bytes": 2620150,
+    "first": 11,
+    "last": 32,
+    "sha256": "767e5c769be57dcf5161461e94273b1767f8588069ee8c2c82c8a2b7387e3801"
+  },
+  "000975-2023.pdf": {
+    "bytes": 3007009,
+    "first": 10,
+    "last": 32,
+    "sha256": "44e7086cd44058df54590ee7103062e4a15046ad20d0ce7f4fdd951df60f0028"
+  },
+  "000975-2024.pdf": {
+    "bytes": 3500772,
+    "first": 10,
+    "last": 38,
+    "sha256": "a11db1c69c33fb85ee857b4d1327fa021bce54604925600b8cf93bdd017df078"
+  },
+  "000975-2025.pdf": {
+    "bytes": 9662687,
+    "first": 12,
+    "last": 37,
+    "sha256": "a9f9a7005a3a6488aad2e67ece4685c2ecbd706ce3d3ef055db015c6eeb957d3"
+  },
+  "002555-2022.pdf": {
+    "bytes": 569829,
+    "first": 11,
+    "last": 43,
+    "sha256": "d710d58d9f5f3df9773821871128a1e257f04e7af97c24a82d7084906f2c926c"
+  },
+  "002555-2023.pdf": {
+    "bytes": 732242,
+    "first": 12,
+    "last": 38,
+    "sha256": "92cd5fb4bfd5f4f3077606da8fc3db6977d0db4393475519c36c955831f5cffe"
+  },
+  "002555-2024.pdf": {
+    "bytes": 1424822,
+    "first": 12,
+    "last": 44,
+    "sha256": "efb7f97721f0d858ff27bad60e9314dfc52f26f14e772921eec96e4c9fe35c52"
+  },
+  "002555-2025.pdf": {
+    "bytes": 541478,
+    "first": 12,
+    "last": 43,
+    "sha256": "7b219d9b110b4943491701f2823e85ab2d981f0a6a71c41c5b6b8cb203f49c5e"
+  },
+  "300604-2022.pdf": {
+    "bytes": 456452,
+    "first": 10,
+    "last": 32,
+    "sha256": "3e54b46eb9fca8fab0c944fa6c7a166e91c0036fc4e172fca702b404f327a550"
+  },
+  "300604-2023.pdf": {
+    "bytes": 514208,
+    "first": 11,
+    "last": 37,
+    "sha256": "e25698cd12aa97599402b9974fbd6b56cefc2f80b450a7bd3f9cfcd9c331739f"
+  },
+  "300604-2024.pdf": {
+    "bytes": 433622,
+    "first": 11,
+    "last": 40,
+    "sha256": "a65964269511246f2fb95848fee65974bae6015264010974e4d611fdaa5e25ae"
+  },
+  "300604-2025.pdf": {
+    "bytes": 449527,
+    "first": 10,
+    "last": 38,
+    "sha256": "81aec2259f6a2e4ae026232360ea1d6ec72ab368e3c2994ec1974d902a569d6a"
+  },
+  "600115-2022.pdf": {
+    "bytes": 2511747,
+    "first": 14,
+    "last": 48,
+    "sha256": "3f4972dbf6f9553a2f4760c35333059946f98bc7599f1cec44f477200bd9dacf"
+  },
+  "600115-2023.pdf": {
+    "bytes": 2661813,
+    "first": 14,
+    "last": 51,
+    "sha256": "20a30168f159127a8a93dbb314eeb2fe8df8e86d650868d239ba9c40720890aa"
+  },
+  "600115-2024.pdf": {
+    "bytes": 1126743,
+    "first": 14,
+    "last": 47,
+    "sha256": "326973ead434f65827d216ddd9406acfb6ea544a72cdd4f79e6618ade9966336"
+  },
+  "600115-2025.pdf": {
+    "bytes": 1144663,
+    "first": 15,
+    "last": 49,
+    "sha256": "ecd15996f536d04c2b34961ae83261895c737480143f6704b632fbfe9755e6bb"
+  },
+  "600516-2022.pdf": {
+    "bytes": 3063203,
+    "first": 8,
+    "last": 24,
+    "sha256": "bcf34e5d4b9427a41c4033657b6e77651ef81e77b5dee69f53c46d5808ebee7d"
+  },
+  "600516-2023.pdf": {
+    "bytes": 3078760,
+    "first": 8,
+    "last": 23,
+    "sha256": "ad81f1d82cffccd1741757d287154598f02da10300eee01bb3470c86668f7faa"
+  },
+  "600516-2024.pdf": {
+    "bytes": 3019862,
+    "first": 10,
+    "last": 27,
+    "sha256": "77c6533f0018c478e458fb453f5e41847da21ac1144c49cf5a797a6fd299c1f6"
+  },
+  "600516-2025.pdf": {
+    "bytes": 341287,
+    "first": 13,
+    "last": 33,
+    "sha256": "36c54292574c00864e5b85a773107f9988eaa3fee16345776c697007b6a463e9"
+  },
+  "600690-2022.pdf": {
+    "bytes": 3668068,
+    "first": 12,
+    "last": 40,
+    "sha256": "d802cf66197b491a41e546bd31ffb93bd196ff7ec001c6a829f307f210eeb73f"
+  },
+  "600690-2023.pdf": {
+    "bytes": 4139258,
+    "first": 12,
+    "last": 47,
+    "sha256": "fa7bd6e140aa9cb7fd9184e696216c9173986ac4236b708c3797846427f728bc"
+  },
+  "600690-2024.pdf": {
+    "bytes": 4020693,
+    "first": 14,
+    "last": 57,
+    "sha256": "dab1c8bb7fa40a6d3db914ecd1b6a7556ccf902a662e62ed732afff72a1a3960"
+  },
+  "600690-2025.pdf": {
+    "bytes": 661138,
+    "first": 16,
+    "last": 60,
+    "sha256": "13f7b2ae4581762ca9cdbba87a223dd4a9579d303b2d6a44c2a4921f5754e4e6"
+  },
+  "603444-2022.pdf": {
+    "bytes": 6590976,
+    "first": 17,
+    "last": 61,
+    "sha256": "8893c3c98ae12ec04d7493e948118b072eb74b6b3767d574f7f95a2c057a28c3"
+  },
+  "603444-2023.pdf": {
+    "bytes": 5977702,
+    "first": 17,
+    "last": 56,
+    "sha256": "df2a37b6becd5724247e5f7421bbc6a1d3a8c67569ced13ab29f8cb6e538d3ae"
+  },
+  "603444-2024.pdf": {
+    "bytes": 6369952,
+    "first": 16,
+    "last": 45,
+    "sha256": "882682916ef2c0d026950ac363c0b7e4679d7a031ae0cadc539060fe9f6af3a8"
+  },
+  "603444-2025.pdf": {
+    "bytes": 2595625,
+    "first": 16,
+    "last": 49,
+    "sha256": "5afa95b99cbdbbcad77c8a1d02407ce69137d6b64f603993d474925fed595f2a"
+  },
+  "688002-2022.pdf": {
+    "bytes": 3460962,
+    "first": 13,
+    "last": 50,
+    "sha256": "3946f87b69ffb3c2fcc8123ec23244ef5b92299c7de690c2161f409754a3b2ac"
+  },
+  "688002-2023.pdf": {
+    "bytes": 3675481,
+    "first": 13,
+    "last": 48,
+    "sha256": "5cb495b758644a2095331917625ee700e0b84d01d74d2bf9dfaac44864a6e8b7"
+  },
+  "688002-2024.pdf": {
+    "bytes": 664266,
+    "first": 13,
+    "last": 46,
+    "sha256": "bd12de75bd058ac0bf96563b848b395b2c99c45195c3615b0b5c7c0538079a04"
+  },
+  "688002-2025.pdf": {
+    "bytes": 577408,
+    "first": 13,
+    "last": 51,
+    "sha256": "d24dea4e7eaef47ef2644e2ab45322566d73cd9bb5ff916dfd75237cc2ea63f1"
+  },
+  "688099-2022.pdf": {
+    "bytes": 4355168,
+    "first": 13,
+    "last": 45,
+    "sha256": "78587f5f486431ef3b6262b261303fc2486daa3215dc9c779b9b681e6b21f3e5"
+  },
+  "688099-2023.pdf": {
+    "bytes": 4660185,
+    "first": 13,
+    "last": 52,
+    "sha256": "24e1937525912e7bd349fa6e8baa271bd45f9424135a230888a004340031326b"
+  },
+  "688099-2024.pdf": {
+    "bytes": 1182052,
+    "first": 15,
+    "last": 59,
+    "sha256": "cccfd46966d246fec8dcdb3f897959fc319a3fd50900915d44d30492998b1439"
+  },
+  "688099-2025.pdf": {
+    "bytes": 2796927,
+    "first": 12,
+    "last": 55,
+    "sha256": "b6bbd0498f6d5530fe2368478dfff15c0e85f8555f6b31775771062576ad22db"
+  },
+  "688617-2022.pdf": {
+    "bytes": 3426984,
+    "first": 11,
+    "last": 46,
+    "sha256": "5405122564a8d09ee63e1163c4d93bd38c4c15983bffffb52a5b9d4b6c657cd8"
+  },
+  "688617-2023.pdf": {
+    "bytes": 3817079,
+    "first": 11,
+    "last": 49,
+    "sha256": "16de37c1a58fa304a69747bcf78fc9c3b5f86682e9237198ff50d75f9fc3e193"
+  },
+  "688617-2024.pdf": {
+    "bytes": 683619,
+    "first": 11,
+    "last": 48,
+    "sha256": "753ee5cc4fbdd69a6828477d58b52dd2795e3d23807dec1dcb4173a66d1eb703"
+  },
+  "688617-2025.pdf": {
+    "bytes": 603915,
+    "first": 12,
+    "last": 47,
+    "sha256": "14062f60a1d9f8b299fc6c515680a597f2881c82288039da48378b9e689db243"
+  }
+}

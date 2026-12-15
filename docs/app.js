@@ -254,7 +254,7 @@ async function renderReading() {
       region.replaceChildren(buildDiffPane(task.year, reports, reading));
     } else {
       const renderer = mode === "pdf" ? buildPdfPane : buildTextPane;
-      region.replaceChildren(...years.map((year) => renderer(year, reports[year], reading?.[year])));
+      region.replaceChildren(...years.map((year) => renderer(year, reports[year], reading?.[year], task.code)));
     }
     $("save-score").disabled = false;
   } catch {

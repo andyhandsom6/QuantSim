@@ -38,7 +38,7 @@ async function getPDF(url) {
 
 const node = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
 
-export function buildPdfPane(fiscalYear, report, section) {
+export function buildPdfPane(fiscalYear, report, section, stockCode) {
   const root = node("article");
   root.className = "report pdf-pane";
   const header = node("div");
@@ -56,6 +56,7 @@ export function buildPdfPane(fiscalYear, report, section) {
   }
   const original = node("a", "打开原年报");
   const url = new URL(report.url);
+  const excerpt = new URL(`./pdfs/${stockCode}-${fiscalYear}.pdf`, import.meta.url);
   if (!["http:", "https:"].includes(url.protocol)) throw new Error("年报地址无效");
   original.target = "_blank";
   original.rel = "noopener noreferrer";
@@ -106,8 +107,15 @@ export function buildPdfPane(fiscalYear, report, section) {
     status.hidden = false;
     status.textContent = "正在加载原版 PDF…";
     try {
-      const pdf = await getPDF(report.url);
-      const page = await pdf.getPage(selected);
+      let page;
+      try {
+        const pdf = await getPDF(excerpt.href);
+        if (pdf.numPages !== last - first + 1) throw new Error("节选页数不匹配");
+        page = await pdf.getPage(selected - first + 1);
+      } catch {
+        const full = await getPDF(report.url);
+        page = await full.getPage(selected);
+      }
       if (token !== revision || !root.isConnected) return;
       const rawViewport = page.getViewport({ scale: 1 });
       const width = Math.max(240, content.clientWidth - 14);

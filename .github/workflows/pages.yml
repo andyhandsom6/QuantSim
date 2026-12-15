@@ -1,0 +1,48 @@
+name: Publish QuantSim rating page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - 评分网页/restore_excerpts.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quant-sim-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Restore verified PDF excerpts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download mda-reader-v1 --repo "$GITHUB_REPOSITORY" --pattern mda-reader-pdf.zip --dir "$RUNNER_TEMP"
+          python3 '评分网页/restore_excerpts.py' "$RUNNER_TEMP/mda-reader-pdf.zip" docs/pdfs/manifest.json docs/pdfs
+      - name: Upload Pages site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        uses: actions/deploy-pages@v4
+        id: deployment
