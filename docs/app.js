@@ -1,3 +1,6 @@
+import { buildPdfPane } from "./report-pdf.js";
+import { buildTextPane, buildDiffPane } from "./reading.js";
+
 const $ = (id) => document.getElementById(id);
 const dimensions = [
   { key: "business", title: "主营业务与经营模式", detail: "产品、客户、渠道、市场和收入来源" },
@@ -9,6 +12,14 @@ const levels = ["1", "2", "3", "4", "5", "NA"];
 const requireReason = new Set(["1", "2", "NA"]);
 const lookup = new Map();
 const reportCache = new Map();
+const readingCache = new Map();
+const allowedNames = new Set([
+  "762ffba9cdf9e7d4eeb3759870276367401a339802819985331e162ca654536d",
+  "c052c90783679ae39cc45d857d79e7a651b15e66f4e20c111dd2ba417fe06439",
+  "e586c276d284c6f36415bd1b43273277b0531b692be59dcea596048ee8554815",
+]);
+let viewMode = "pdf";
+let viewRevision = 0;
 
 let manifest, tasks, profile, currentTask;
 let selectedPeriod = 0;
@@ -89,13 +100,27 @@ function completedTasks() {
   return tasks.filter((task) => profile.records[task.id]?.complete);
 }
 
-function startLogin(event) {
+async function startLogin(event) {
   event.preventDefault();
   reportError($("login-error"));
   const name = $("name").value.normalize("NFKC").trim();
   if (!name) {
     reportError($("login-error"), "请输入姓名。");
     return;
+  }
+  $("enter").disabled = true;
+  try {
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("quantsim:2022-2025:group-1:" + name));
+    const encoded = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    if (!allowedNames.has(encoded)) {
+      reportError($("login-error"), "姓名未列入本组评分名单，请核对姓名。");
+      return;
+    }
+  } catch {
+    reportError($("login-error"), "姓名校验不可用，请通过评分网页的 HTTPS 地址进入。");
+    return;
+  } finally {
+    $("enter").disabled = false;
   }
   let stored = null;
   try {
@@ -182,44 +207,7 @@ function renderFields(record) {
   $("dimensions").replaceChildren(...nodes);
 }
 
-function renderReport(fiscalYear, report) {
-  const panel = element("article", "", "report");
-  const header = element("div", "", "report-header");
-  const tools = element("div", "", "report-tools");
-  const select = element("select");
-  select.setAttribute("aria-label", `跳转至 ${fiscalYear} 财年 PDF 页码`);
-  const content = element("div", "", "report-text");
-  content.tabIndex = 0;
-  content.setAttribute("aria-label", `${fiscalYear} 财年 MD&A，可滚动`);
-  for (const [page, value] of report.pages) {
-    const pageNode = element("section", "", "report-page");
-    pageNode.id = `page-${fiscalYear}-${page}`;
-    pageNode.append(element("h3", `PDF 第 ${page} 页`), element("p", value));
-    content.append(pageNode);
-    const option = element("option", `第 ${page} 页`);
-    option.value = page;
-    select.append(option);
-  }
-  const original = element("a", "打开原年报");
-  const pdf = new URL(report.url);
-  if (!["https:", "http:"].includes(pdf.protocol)) throw new Error("原年报地址无效。");
-  pdf.hash = `page=${report.pages[0][0]}`;
-  original.href = pdf;
-  original.target = "_blank";
-  original.rel = "noopener noreferrer";
-  select.addEventListener("change", () => {
-    const destination = $(`page-${fiscalYear}-${select.value}`);
-    if (destination) content.scrollTop += destination.getBoundingClientRect().top - content.getBoundingClientRect().top;
-    pdf.hash = `page=${select.value}`;
-    original.href = pdf;
-  });
-  tools.append(select, original);
-  header.append(element("h2", `${fiscalYear} 财年`), tools);
-  panel.append(header, content);
-  return panel;
-}
-
-async function renderReview(task) {
+function renderReview(task) {
   currentTask = task;
   selectedPeriod = task.period;
   $("task-title").textContent = task.name;
@@ -228,25 +216,53 @@ async function renderReview(task) {
   $("next").disabled = task.index === tasks.length - 1;
   $("export-note").hidden = true;
   reportError($("score-error"));
-  const record = profile.records[task.id] ?? { values: {}, notes: {}, complete: false, at: "" };
+  const record = profile.records[task.id] ?? {values: {}, notes: {}, complete: false, at: ""};
   renderFields(record);
   $("save-status").textContent = record.complete ? "已完成。修改后请重新确认。" : "填写内容会保存为草稿。";
-  $("reports").replaceChildren(element("p", "正在读取两年年报…", "muted"));
-  $("reports").setAttribute("aria-busy", "true");
   $("save-score").disabled = true;
+  renderReading();
+}
+
+function cachedJSON(cache, code, folder) {
+  if (!cache.has(code)) {
+    cache.set(code, getJSON(`./${folder}/${code}.json`).catch((error) => {
+      cache.delete(code);
+      throw error;
+    }));
+  }
+  return cache.get(code);
+}
+
+async function renderReading() {
+  const task = currentTask;
+  const mode = viewMode;
+  const revision = ++viewRevision;
+  for (const control of $("reader-modes").querySelectorAll("button"))
+    control.setAttribute("aria-pressed", String(control.dataset.mode === mode));
+  const region = $("reports");
+  region.classList.toggle("diff-area", mode === "diff");
+  region.replaceChildren(element("p", "正在读取年报…", "muted"));
+  region.setAttribute("aria-busy", "true");
   try {
-    if (!reportCache.has(task.code)) reportCache.set(task.code, getJSON(`./data/${task.code}.json`));
-    const reports = await reportCache.get(task.code);
-    if (currentTask?.id !== task.id) return;
-    $("reports").replaceChildren(renderReport(task.year, reports[task.year]), renderReport(task.year + 1, reports[task.year + 1]));
+    const [reports, reading] = await Promise.all([
+      cachedJSON(reportCache, task.code, "data"),
+      cachedJSON(readingCache, task.code, "reading").catch(() => null),
+    ]);
+    if (revision !== viewRevision || currentTask?.id !== task.id) return;
+    const years = [task.year, task.year + 1];
+    if (mode === "diff") {
+      region.replaceChildren(buildDiffPane(task.year, reports, reading));
+    } else {
+      const renderer = mode === "pdf" ? buildPdfPane : buildTextPane;
+      region.replaceChildren(...years.map((year) => renderer(year, reports[year], reading?.[year])));
+    }
     $("save-score").disabled = false;
   } catch {
-    reportCache.delete(task.code);
-    if (currentTask?.id !== task.id) return;
-    $("reports").replaceChildren(element("p", "年报读取失败。", "notice error"),
-      button("重试读取", () => renderReview(task)));
+    if (revision !== viewRevision || currentTask?.id !== task.id) return;
+    region.replaceChildren(element("p", "年报读取失败。", "notice error"),
+      button("重试读取", renderReading));
   } finally {
-    if (currentTask?.id === task.id) $("reports").setAttribute("aria-busy", "false");
+    if (revision === viewRevision && currentTask?.id === task.id) region.setAttribute("aria-busy", "false");
   }
 }
 
@@ -379,6 +395,13 @@ async function main() {
       lookup.set(task.id, task);
     });
     $("login-form").addEventListener("submit", startLogin);
+    for (const control of $("reader-modes").querySelectorAll("button")) {
+      control.addEventListener("click", () => {
+        if (!currentTask || viewMode === control.dataset.mode) return;
+        viewMode = control.dataset.mode;
+        renderReading();
+      });
+    }
     $("logout").addEventListener("click", () => {
       profile = null;
       $("account").hidden = true;
