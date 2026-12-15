@@ -1,0 +1,5 @@
+PASS input hashes, 1,998 MD&A source documents represented by 1,498 signal pairs
+PASS 1,999 annual revenue rows, 1,996 matched revenue records, four filed revenue amounts verified
+PASS 998 regression rows for 500 companies, outcome formulas recomputed, exclusion counts reconciled
+PASS independent NumPy OLS slopes, cluster/HC3 standard errors, p-values and R-squared for all 15 models
+PASS all eight time-holdout RMSE/MAE values recomputed from 499 exported predictions

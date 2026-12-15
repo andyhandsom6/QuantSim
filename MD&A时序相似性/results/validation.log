@@ -1,0 +1,4 @@
+PASS 1498 annual pairs, 1998 source documents, 1498 alignment records
+PASS original database hash, source-code hashes, annual keys, 498-company balance, score formulas and ranges
+PASS all token spans contiguous; directional and symmetric BGE scores reconcile to stored alignments
+PASS 64 controlled examples including 16 identity checks for all three methods

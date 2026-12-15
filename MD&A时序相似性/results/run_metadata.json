@@ -1,0 +1,53 @@
+{
+  "start_at": "2026-12-10T15:50:10+08:00",
+  "end_at": "2026-12-10T15:50:19+08:00",
+  "runtime_seconds": 9.15,
+  "python_version": "3.12.9",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "packages": {
+    "jieba": "0.42.1",
+    "numpy": "2.5.5",
+    "mlx": "0.32.5",
+    "mlx-embeddings": "0.1.0",
+    "tokenizers": "0.23.3"
+  },
+  "input_db_filename": "中证A500首批样本_MD&A_2022-2025.sqlite3",
+  "input_db_sha256": "35268c2bb676f783b2c8c3d7e79102894a3cf6b3599398542e54ec4f482d4644",
+  "source_code_sha256": {
+    "corpus.py": "9fd38bb8bd4ddea6b753d7772b586d9236f4d2a34221bdec9bc5e6c9800d8927",
+    "lexical.py": "3b8f7d10893e1659aaa7d8a72319a4dc5b761cd14da3550523e3fa004156a0cd",
+    "semantic.py": "0c89c1fdf9b811ed63441286478826c0c9a5b2e3aa9a250d307d5e5047c6f63f",
+    "run_experiment.py": "9f38d35d56fed387de100a8fb025e0119db044aad26df05e42a5f8051afe3070",
+    "contrast_cases.json": "b27611bb7c340d74b968cce68688bf93b278bd5bffd3286aec8fab3e1264a85a"
+  },
+  "documents": 1998,
+  "idf_reference_fiscal_year": 2022,
+  "idf_reference_documents": 499,
+  "idf_reference_vocabulary": 69907,
+  "idf_unseen_term_weight": 7.214608098422191,
+  "pairs_by_current_fiscal_year": {
+    "2023": 499,
+    "2024": 500,
+    "2025": 499
+  },
+  "model": "BAAI/bge-small-zh-v1.5",
+  "model_files_sha256": {
+    "config.json": "3853a7979202c348751b753e36f579c41d8da7d36af617d3d907e1fc9b441f2a",
+    "model.safetensors": "354763b9b1357bc9c44f62c6be2276321081ed2567773608c0d0785b61d5a026",
+    "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+  },
+  "weights_source": "https://www.modelscope.cn/models/BAAI/bge-small-zh-v1.5",
+  "bge_dtype": "bfloat16",
+  "bge_content_tokens_per_chunk_limit": 254,
+  "bge_max_windows_per_doc": 0,
+  "bge_batch_size": 128,
+  "bge_dimension": 512,
+  "bge_kernel_max_abs_difference": 7.450580596923828e-07,
+  "bge_precision_probe_max_cosine_difference": 0.00011563301086425781,
+  "bge_encoded_windows": 203810,
+  "bge_token_coverage_totals": {
+    "full": 51520436,
+    "encoded": 51520436
+  },
+  "notes": "Fiscal years. Chunk offsets and indices are 0-based. No external API used for scoring."
+}

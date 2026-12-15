@@ -1,0 +1,2 @@
+BGE input 1998 documents, 1998 cached, 0 to encode
+{"pairs_by_current_fiscal_year": {"2023": 499, "2024": 500, "2025": 499}, "bge_encoded_windows": 203810, "bge_token_coverage_totals": {"full": 51520436, "encoded": 51520436}, "runtime_seconds": 9.15}
