@@ -114,7 +114,8 @@ legend { font-size: .94rem; font-weight: 680; padding-top: .35rem; }
 .reader-modes { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.7rem; }
 .reader-modes button[aria-pressed="true"] { background:var(--light-teal); color:#104e47; border-color:#95c6bc; font-weight:650; }
 .pdf-paper { background:#f1f5f5; padding:0 .36rem; }
-.pdf-paper canvas { display:block; background:white; }
+.pdf-page-image { display:block; max-width:none; background:white; }
+.pdf-links { display:flex; flex-wrap:wrap; gap:.75rem; }
 .pdf-status { padding:.8rem .3rem; }
 .pdf-tools { display:grid; grid-template-columns:auto minmax(4rem,1fr) auto minmax(4.8rem,auto); gap:.25rem; }
 .pdf-tools button { font-size:.76rem; padding:.35rem .38rem; }

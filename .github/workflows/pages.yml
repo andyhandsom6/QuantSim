@@ -22,12 +22,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Restore verified PDF excerpts
+      - name: Restore verified original pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download mda-reader-v1 --repo "$GITHUB_REPOSITORY" --pattern mda-reader-pdf.zip --dir "$RUNNER_TEMP"
+          gh release download mda-reader-v1 --repo "$GITHUB_REPOSITORY" --pattern "mda-reader-*.zip" --dir "$RUNNER_TEMP"
           python3 '评分网页/restore_excerpts.py' "$RUNNER_TEMP/mda-reader-pdf.zip" docs/pdfs/manifest.json docs/pdfs
+          python3 '评分网页/restore_excerpts.py' "$RUNNER_TEMP/mda-reader-pages.zip" docs/previews/manifest.json docs/previews --previews
       - name: Upload Pages site
         uses: actions/upload-pages-artifact@v4
         with:

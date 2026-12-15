@@ -1,4 +1,4 @@
-import { buildPdfPane } from "./report-pdf.js";
+import { buildPdfPane } from "./report-pdf.js?v=reader-3";
 import { buildTextPane, buildDiffPane } from "./reading.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +19,7 @@ const allowedNames = new Set([
   "e586c276d284c6f36415bd1b43273277b0531b692be59dcea596048ee8554815",
 ]);
 let viewMode = "pdf";
+let readerIndex;
 let viewRevision = 0;
 
 let manifest, tasks, profile, currentTask;
@@ -244,6 +245,20 @@ async function renderReading() {
   region.replaceChildren(element("p", "正在读取年报…", "muted"));
   region.setAttribute("aria-busy", "true");
   try {
+    if (mode === "pdf") {
+      readerIndex ??= getJSON("./reading/index.json").catch(() => {
+        readerIndex = null;
+        return null;
+      });
+      const index = (await readerIndex)?.[task.code];
+      if (revision !== viewRevision || currentTask?.id !== task.id) return;
+      if (index) {
+        region.replaceChildren(...[task.year, task.year + 1].map((year) =>
+          buildPdfPane(year, index[year], index[year], task.code)));
+        $("save-score").disabled = false;
+        return;
+      }
+    }
     const [reports, reading] = await Promise.all([
       cachedJSON(reportCache, task.code, "data"),
       cachedJSON(readingCache, task.code, "reading").catch(() => null),

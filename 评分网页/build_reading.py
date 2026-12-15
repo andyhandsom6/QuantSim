@@ -32,6 +32,7 @@ def prepare(job):
     with pymupdf.open(path) as doc:
         if len(doc) != expected_count:
             raise ValueError(f"Unexpected PDF page count for {path.name}")
+        first_height = round(doc[first - 1].rect.height, 2)
         middle = list(range(first, last - 1))
         if middle:
             for number, item in zip(middle, page_markdown(doc, middle), strict=True):
@@ -66,7 +67,7 @@ def prepare(job):
         elif markdown:
             table_pages += bool(re.search(r"^\|[:|-]+\|$", markdown, re.M))
             merged.append([page, markdown, "layout"])
-    return code, year, {"first": first, "last": last, "startY": start_y, "pages": merged}, fallback, table_pages
+    return code, year, {"first": first, "last": last, "startY": start_y, "firstHeight": first_height, "pages": merged}, fallback, table_pages
 
 
 def main():
@@ -104,6 +105,14 @@ def main():
                     json.dumps(output[code], ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
                 )
             print(f"{code} {year}: {len(reading['pages'])} text pages, {fallback} source-only, {tables} structured table pages", flush=True)
+    index = {}
+    for code, reports in output.items():
+        originals = json.loads((args.sample / f"{code}.json").read_text(encoding="utf-8"))
+        index[code] = {str(year): {
+            **{key: value for key, value in section.items() if key != "pages"},
+            "url": originals[str(year)]["url"],
+        } for year, section in reports.items()}
+    (args.output / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(jobs)} reports, {total_pages} PDF pages, {total_tables} table pages, "
           f"{total_fallback} source-only pages, {time.monotonic()-start:.1f}s", flush=True)
 
