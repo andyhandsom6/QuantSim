@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="QuantSim 年报管理层讨论与分析时序相似度人工评分">
+  <title>MD&A 相似度评分 · QuantSim</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <a href="#tasks" class="brand">QuantSim</a>
+    <span class="header-title">MD&A 相似度评分</span>
+    <div id="account" class="account" hidden>
+      <span id="display-name"></span>
+      <button type="button" class="quiet" id="logout">切换姓名</button>
+    </div>
+  </header>
+  <main>
+    <p class="notice error" id="app-error" role="alert" hidden></p>
+    <section id="login" class="login">
+      <div class="login-copy">
+        <h1>年报相似度评分</h1>
+        <p>对照同一家公司相邻财年的管理层讨论与分析，判断披露的经营事实和判断有多相似。</p>
+        <dl class="quick-facts">
+          <div><dt>10</dt><dd>家随机抽取公司</dd></div>
+          <div><dt>3</dt><dd>个相邻财年跨度</dd></div>
+          <div><dt>30</dt><dd>个比较任务</dd></div>
+        </dl>
+      </div>
+      <form id="login-form" class="panel login-form">
+        <h2>姓名登录</h2>
+        <label for="name">姓名</label>
+        <input id="name" name="name" autocomplete="name" required maxlength="40" placeholder="填写组内使用的姓名">
+        <button type="submit" class="primary" id="enter">进入评分</button>
+        <p class="muted" id="login-storage"></p>
+        <p class="error" id="login-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section id="tasks" hidden>
+      <div class="overview-top">
+        <div>
+          <h1>评分任务</h1>
+          <p class="muted" id="progress-text"></p>
+        </div>
+        <button type="button" class="secondary" id="export">导出评分 CSV</button>
+      </div>
+      <progress id="progress" max="30" value="0" aria-label="已完成评分"></progress>
+      <p id="export-note" class="notice" role="status" hidden></p>
+      <div id="periods" class="periods" aria-label="选择财年跨度"></div>
+      <div id="task-list" class="task-list"></div>
+      <div class="backup">
+        <button type="button" class="quiet" id="backup">备份进度</button>
+        <label class="quiet import-control">恢复进度<input type="file" id="restore" accept=".json,application/json"></label>
+        <span class="muted" id="batch-id"></span>
+      </div>
+    </section>
+
+    <section id="review" hidden>
+      <div class="review-top">
+        <a href="#tasks" class="quiet">返回任务列表</a>
+        <div class="review-nav">
+          <button id="previous" type="button" class="secondary">上一组</button>
+          <button id="next" type="button" class="secondary">下一组</button>
+        </div>
+      </div>
+      <div class="review-title">
+        <h1 id="task-title"></h1>
+        <span id="task-meta"></span>
+      </div>
+      <div class="review-layout">
+        <div class="report-area" id="reports" aria-label="两年 MD&A 正文" aria-busy="false"></div>
+        <form id="score-form" class="panel score-form">
+          <h2>四维评分</h2>
+          <details class="rubric" open>
+            <summary>评分标准 · 5 分最相似</summary>
+            <ol reversed>
+              <li>核心事实与判断基本一致</li>
+              <li>核心结论一致，有少量实质更新</li>
+              <li>整体仍相似，但部分内容明显变化</li>
+              <li>一个或多个核心事实、判断或计划有重大变化</li>
+              <li>核心内容整体改变，主要事项新增或撤销</li>
+            </ol>
+            <p>两年均无相关披露、原文缺失或口径无法核对时，选择 N/A 并写明原因。</p>
+          </details>
+          <div id="dimensions"></div>
+          <p id="save-status" class="muted" role="status"></p>
+          <p id="score-error" class="error" role="alert" hidden></p>
+          <button class="primary" type="submit" id="save-score">完成本组评分</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
