@@ -1,5 +1,5 @@
-import { buildPdfPane } from "./report-pdf.js?v=reader-3";
-import { buildTextPane, buildDiffPane } from "./reading.js";
+import { buildPdfPane } from "./report-pdf.js?v=reader-4";
+import { buildTextPane, buildDiffPane } from "./reading.js?v=reader-4";
 
 const $ = (id) => document.getElementById(id);
 const dimensions = [
@@ -213,8 +213,9 @@ function renderReview(task) {
   selectedPeriod = task.period;
   $("task-title").textContent = task.name;
   $("task-meta").textContent = `${task.code} · ${task.year}–${task.year + 1}`;
-  $("previous").disabled = task.index === 0;
-  $("next").disabled = task.index === tasks.length - 1;
+  $("review-company").value = task.code;
+  $("review-period").value = String(task.year);
+  updateCompanyNavigation(task.companyIndex);
   $("export-note").hidden = true;
   reportError($("score-error"));
   const record = profile.records[task.id] ?? {values: {}, notes: {}, complete: false, at: ""};
@@ -266,7 +267,7 @@ async function renderReading() {
     if (revision !== viewRevision || currentTask?.id !== task.id) return;
     const years = [task.year, task.year + 1];
     if (mode === "diff") {
-      region.replaceChildren(buildDiffPane(task.year, reports, reading));
+      region.replaceChildren(buildDiffPane(task.year, reports, reading, task.code));
     } else {
       const renderer = mode === "pdf" ? buildPdfPane : buildTextPane;
       region.replaceChildren(...years.map((year) => renderer(year, reports[year], reading?.[year], task.code)));
@@ -325,14 +326,40 @@ function renderRoute() {
     currentTask = null;
     return;
   }
-  if (target) renderReview(target);
-  else renderTasks();
+  if (target && currentTask?.id !== target.id) renderReview(target);
+  if (!target) renderTasks();
   window.scrollTo(0, 0);
 }
 
-function moveTask(offset) {
-  const target = tasks[currentTask.index + offset];
-  if (target) location.hash = `compare/${target.id}`;
+function goToTask(code, year) {
+  if (!lookup.has(`${code}-${year}`)) return;
+  location.hash = `compare/${code}-${year}`;
+  renderRoute();
+}
+
+function updateCompanyNavigation(index) {
+  $("previous").disabled = index === 0;
+  $("next").disabled = index === manifest.companies.length - 1;
+}
+
+function moveCompany(offset) {
+  const target = manifest.companies[currentTask.companyIndex + offset];
+  if (target) goToTask(target.code, currentTask.year);
+}
+
+function setReviewOptions() {
+  $("review-company").replaceChildren(...manifest.companies.map(({code, name}) => {
+    const option = element("option", name);
+    option.value = code;
+    return option;
+  }));
+  $("review-period").replaceChildren(...manifest.years.slice(0, -1).map((year) => {
+    const option = element("option", `${year}–${year + 1}`);
+    option.value = String(year);
+    return option;
+  }));
+  $("review-company").addEventListener("change", () => goToTask($("review-company").value, currentTask.year));
+  $("review-period").addEventListener("change", () => goToTask(currentTask.code, $("review-period").value));
 }
 
 function downloadFile(body, type, name) {
@@ -404,11 +431,9 @@ async function main() {
     if (manifest.companies.length !== 10 || manifest.years.join(",") !== "2022,2023,2024,2025")
       throw new Error("评分样本清单无效。");
     tasks = manifest.years.slice(0, -1).flatMap((year, period) =>
-      manifest.companies.map((company) => ({ ...company, year, period, id: `${company.code}-${year}` })));
-    tasks.forEach((task, index) => {
-      task.index = index;
-      lookup.set(task.id, task);
-    });
+      manifest.companies.map((company, companyIndex) => ({ ...company, companyIndex, year, period, id: `${company.code}-${year}` })));
+    tasks.forEach((task) => lookup.set(task.id, task));
+    setReviewOptions();
     $("login-form").addEventListener("submit", startLogin);
     for (const control of $("reader-modes").querySelectorAll("button")) {
       control.addEventListener("click", () => {
@@ -424,8 +449,8 @@ async function main() {
       renderRoute();
       $("name").select();
     });
-    $("previous").addEventListener("click", () => moveTask(-1));
-    $("next").addEventListener("click", () => moveTask(1));
+    $("previous").addEventListener("click", () => moveCompany(-1));
+    $("next").addEventListener("click", () => moveCompany(1));
     $("score-form").addEventListener("input", saveDraft);
     $("score-form").addEventListener("submit", saveScore);
     $("export").addEventListener("click", exportCSV);

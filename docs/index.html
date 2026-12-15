@@ -6,8 +6,8 @@
   <meta name="description" content="QuantSim 年报管理层讨论与分析时序相似度人工评分">
   <link rel="icon" href="data:,">
   <title>MD&A 相似度评分 · QuantSim</title>
-  <link rel="stylesheet" href="./style.css?v=reader-3">
-  <script type="module" src="./app.js?v=reader-3"></script>
+  <link rel="stylesheet" href="./style.css?v=reader-4">
+  <script type="module" src="./app.js?v=reader-4"></script>
 </head>
 <body>
   <header class="header">
@@ -63,8 +63,10 @@
       <div class="review-top">
         <a href="#tasks" class="quiet">返回任务列表</a>
         <div class="review-nav">
-          <button id="previous" type="button" class="secondary">上一组</button>
-          <button id="next" type="button" class="secondary">下一组</button>
+          <button id="previous" type="button" class="secondary">上家公司</button>
+          <button id="next" type="button" class="secondary">下家公司</button>
+          <label class="review-filter" for="review-company">公司<select id="review-company"></select></label>
+          <label class="review-filter" for="review-period">财年跨度<select id="review-period"></select></label>
         </div>
       </div>
       <div class="review-title">

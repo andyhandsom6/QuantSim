@@ -1,5 +1,11 @@
 const node = (tag, text = "") => Object.assign(document.createElement(tag), { textContent: text });
 
+export function excerptPageURL(stockCode, year, page, firstPage) {
+  const url = new URL(`./pdfs/${stockCode}-${year}.pdf`, import.meta.url);
+  url.hash = `page=${page - firstPage + 1}`;
+  return url.href;
+}
+
 export function buildPdfPane(fiscalYear, report, section, stockCode) {
   const root = node("article");
   root.className = "report pdf-pane";
@@ -11,38 +17,15 @@ export function buildPdfPane(fiscalYear, report, section, stockCode) {
   const last = section?.last ?? report.pages.at(-1)[0];
   const pageSelect = node("select");
   pageSelect.setAttribute("aria-label", `${fiscalYear} 财年 PDF 页码`);
-  for (let page = first; page <= last; page++) {
-    const option = node("option", `第 ${page} 页`);
-    option.value = String(page);
-    pageSelect.append(option);
-  }
-  const originalURL = new URL(report.url);
-  const excerptURL = new URL(`./pdfs/${stockCode}-${fiscalYear}.pdf`, import.meta.url);
-  const original = node("a", "完整年报");
-  const excerpt = node("a", "打开 MD&A PDF");
-  const links = node("div");
-  links.className = "pdf-links";
-  for (const link of [excerpt, original]) {
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    links.append(link);
-  }
+  const excerpt = node("a", "打开 MD&A PDF 节选");
+  excerpt.target = "_blank";
+  excerpt.rel = "noopener noreferrer";
   const content = node("div");
   content.className = "report-text pdf-paper";
   content.tabIndex = 0;
+  content.setAttribute("aria-label", `${fiscalYear} 财年 MD&A 原版连续页面`);
   const previous = node("button", "上一页");
   const next = node("button", "下一页");
-  for (const [control, increment] of [[previous, -1], [next, 1]]) {
-    control.type = "button";
-    control.className = "secondary";
-    control.addEventListener("click", () => {
-      const page = Number(pageSelect.value) + increment;
-      if (page >= first && page <= last) {
-        pageSelect.value = String(page);
-        render();
-      }
-    });
-  }
   const zoom = node("select");
   zoom.setAttribute("aria-label", `${fiscalYear} 财年原版页缩放`);
   for (const [value, label] of [["100", "适应宽度"], ["140", "放大 140%"], ["180", "放大 180%"], ["240", "放大 240%"]]) {
@@ -50,52 +33,86 @@ export function buildPdfPane(fiscalYear, report, section, stockCode) {
     option.value = value;
     zoom.append(option);
   }
-  let currentImage;
-  function render() {
-    const selected = Number(pageSelect.value);
-    originalURL.hash = `page=${selected}`;
-    excerptURL.hash = `page=${selected - first + 1}`;
-    original.href = originalURL.href;
-    excerpt.href = excerptURL.href;
-    previous.disabled = selected === first;
-    next.disabled = selected === last;
-    content.scrollTop = 0;
-    content.scrollLeft = 0;
-    const status = node("p", "正在加载原版页…");
-    status.className = "pdf-status muted";
-    status.setAttribute("role", "status");
-    const page = node("img");
-    page.className = "pdf-page-image";
-    page.alt = `${fiscalYear} 年年报 PDF 第 ${selected} 页`;
-    page.decoding = "async";
-    page.style.width = `${zoom.value}%`;
-    currentImage = page;
-    page.addEventListener("load", () => {
-      if (currentImage !== page) return;
-      status.hidden = true;
-      if (selected === first && section?.startY && section?.firstHeight) {
-        content.scrollTop = Math.max(0, page.height * section.startY / section.firstHeight - 12);
-      }
+
+  const pages = [];
+  let firstImage;
+  for (let page = first; page <= last; page++) {
+    const option = node("option", `第 ${page} 页`);
+    option.value = String(page);
+    pageSelect.append(option);
+
+    const frame = node("figure");
+    frame.className = "pdf-page";
+    frame.dataset.page = String(page);
+    const heading = node("figcaption", `原 PDF 第 ${page} 页`);
+    const image = node("img");
+    image.className = "pdf-page-image";
+    image.alt = `${fiscalYear} 财年原 PDF 第 ${page} 页`;
+    image.loading = page === first ? "eager" : "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", () => {
+      const fallback = node("a", "打开该页的 MD&A PDF 节选");
+      fallback.href = excerptPageURL(stockCode, fiscalYear, page, first);
+      fallback.target = "_blank";
+      fallback.rel = "noopener noreferrer";
+      fallback.className = "pdf-status";
+      image.replaceWith(fallback);
     });
-    page.addEventListener("error", () => {
-      if (currentImage !== page) return;
-      page.hidden = true;
-      status.textContent = "原版页暂时无法显示，可点击上方「打开 MD&A PDF」。";
-    });
-    content.replaceChildren(status, page);
-    page.src = new URL(`./previews/${stockCode}-${fiscalYear}-${selected}.webp`, import.meta.url);
+    if (page === first) firstImage = image;
+    image.src = new URL(`./previews/${stockCode}-${fiscalYear}-${page}.webp`, import.meta.url);
+    frame.append(image, heading);
+    pages.push(frame);
+    content.append(frame);
   }
-  pageSelect.addEventListener("change", render);
-  zoom.addEventListener("change", () => {
-    if (currentImage) {
-      const ratio = currentImage.clientHeight ? content.scrollTop/currentImage.clientHeight : 0;
-      currentImage.style.width = `${zoom.value}%`;
-      content.scrollTop = currentImage.clientHeight * ratio;
+
+  function updateControls(page) {
+    pageSelect.value = String(page);
+    excerpt.href = excerptPageURL(stockCode, fiscalYear, page, first);
+    previous.disabled = page === first;
+    next.disabled = page === last;
+  }
+
+  function currentPage() {
+    if (content.scrollTop > 0 && content.scrollTop + content.clientHeight >= content.scrollHeight - 2) return last;
+    const fromTop = content.scrollTop + 12;
+    let low = 0;
+    let high = pages.length - 1;
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2);
+      if (pages[mid].offsetTop <= fromTop) low = mid;
+      else high = mid - 1;
     }
+    return first + low;
+  }
+
+  function jump(page) {
+    if (page < first || page > last) return;
+    content.scrollTop = pages[page - first].offsetTop;
+    updateControls(page);
+  }
+
+  previous.addEventListener("click", () => jump(Number(pageSelect.value) - 1));
+  next.addEventListener("click", () => jump(Number(pageSelect.value) + 1));
+  previous.type = next.type = "button";
+  previous.className = next.className = "secondary";
+  pageSelect.addEventListener("change", () => jump(Number(pageSelect.value)));
+  content.addEventListener("scroll", () => updateControls(currentPage()), { passive: true });
+  zoom.addEventListener("change", () => {
+    const frame = pages[currentPage() - first];
+    const ratio = frame.offsetHeight ? (content.scrollTop - frame.offsetTop) / frame.offsetHeight : 0;
+    content.style.setProperty("--pdf-page-width", `${zoom.value}%`);
+    content.scrollTop = frame.offsetTop + frame.offsetHeight * ratio;
   });
+
+  function showSectionStart() {
+    if (!root.isConnected || content.scrollTop !== 0 || !section?.startY || !section?.firstHeight) return;
+    content.scrollTop = Math.max(0, firstImage.height * section.startY / section.firstHeight - 12);
+  }
+  firstImage.addEventListener("load", showSectionStart, { once: true });
+  if (firstImage.complete && firstImage.naturalWidth) requestAnimationFrame(showSectionStart);
+  updateControls(first);
   controls.append(previous, pageSelect, next, zoom);
-  header.append(node("h2", `${fiscalYear} 财年`), controls, links);
+  header.append(node("h2", `${fiscalYear} 财年`), controls, excerpt);
   root.append(header, content);
-  requestAnimationFrame(render);
   return root;
 }

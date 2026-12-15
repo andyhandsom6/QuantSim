@@ -1,3 +1,5 @@
+import { excerptPageURL } from "./report-pdf.js?v=reader-4";
+
 const node = (tag, text = "", css = "") => Object.assign(document.createElement(tag), { textContent: text, className: css });
 const MARKUP = /\*\*|<\/?u>|<\/?sup>|<\/?sub>/gi;
 
@@ -49,7 +51,7 @@ function pageBlocks(report, section) {
     .map(([number, markdown, source]) => [number, source, blocks(source === "layout" ? markdown : (raw.get(number) ?? ""))]);
 }
 
-export function buildTextPane(fiscalYear, report, section) {
+export function buildTextPane(fiscalYear, report, section, stockCode) {
   const panel = node("article", "", "report layout-report");
   const head = node("div", "", "report-header");
   const tools = node("div", "", "report-tools");
@@ -57,14 +59,13 @@ export function buildTextPane(fiscalYear, report, section) {
   select.setAttribute("aria-label", `跳转至 ${fiscalYear} 财年 PDF 页码`);
   const scroller = node("div", "", "report-text");
   scroller.tabIndex = 0;
-  const url = new URL(report.url);
-  const original = node("a", "打开原年报");
+  const first = section?.first ?? report.pages[0][0];
+  const original = node("a", "打开 MD&A PDF 节选");
   original.target = "_blank";
   original.rel = "noopener noreferrer";
   for (const [number, source, content] of pageBlocks(report, section)) {
-    const page = node("section", "", "report-page");
+    const page = node("div", "", "text-page");
     page.id = `text-page-${fiscalYear}-${number}`;
-    page.append(node("h3", `PDF 第 ${number} 页`));
     if (source === "source") page.append(node("p", "此页保留提取文本。完整内容请核对原版 PDF。", "muted"));
     for (const block of content) {
       if (block.kind === "table") {
@@ -87,8 +88,7 @@ export function buildTextPane(fiscalYear, report, section) {
     select.append(option);
   }
   function updateLink() {
-    url.hash = `page=${select.value}`;
-    original.href = url.href;
+    original.href = excerptPageURL(stockCode, fiscalYear, Number(select.value || first), first);
   }
   updateLink();
   select.addEventListener("change", () => {
@@ -122,13 +122,11 @@ function diffUnits(report, section) {
   return result;
 }
 
-function appendCell(row, unit, side, marks, report) {
+function appendCell(row, unit, side, marks, stockCode, year, first) {
   const cell = node("div", "", `diff-cell diff-${side}`);
   if (unit) {
     const source = node("a", `PDF 第 ${unit.page} 页`, "diff-page");
-    const url = new URL(report.url);
-    url.hash = `page=${unit.page}`;
-    source.href = url.href;
+    source.href = excerptPageURL(stockCode, year, unit.page, first);
     source.target = "_blank";
     source.rel = "noopener noreferrer";
     cell.append(source);
@@ -142,14 +140,19 @@ function appendCell(row, unit, side, marks, report) {
   row.append(cell);
 }
 
-export function buildDiffPane(year, reports, reading) {
+export function buildDiffPane(year, reports, reading, stockCode) {
   const root = node("article", "", "report diff-panel");
   const header = node("div", "", "report-header");
   const titles = node("div", "", "diff-row diff-headings");
   titles.append(node("strong", `${year} 财年 · 删减`), node("strong", `${year + 1} 财年 · 新增`));
   const progress = node("p", "正在对齐两年整理文本…", "muted");
   progress.setAttribute("role", "status");
-  header.append(titles, progress);
+  const showAll = node("button", "显示全部变化", "secondary");
+  showAll.type = "button";
+  showAll.hidden = true;
+  const tools = node("div", "", "diff-tools");
+  tools.append(progress, showAll);
+  header.append(titles, tools);
   const display = node("div", "", "diff-output");
   const more = node("button", "显示更多变化", "secondary");
   more.type = "button";
@@ -174,21 +177,23 @@ export function buildDiffPane(year, reports, reading) {
     const note = coverage + "仅显示整理文本中的差异。合并表头、图表和重要数字以原版为准。";
     progress.textContent = changes.length ? `${changes.length} 处差异位置。 ${note}` : `未发现文字差异。 ${note}`;
     let visible = 0;
-    function addRows() {
-      const end = Math.min(changes.length, visible + 36);
+    function addRows(limit) {
+      const end = Math.min(changes.length, limit);
       const fragment = document.createDocumentFragment();
       for (const item of changes.slice(visible, end)) {
         const row = node("div", "", "diff-row");
-        appendCell(row, item.old, "old", item.marks, oldReport);
-        appendCell(row, item.new, "new", item.marks, newReport);
+        appendCell(row, item.old, "old", item.marks, stockCode, year, reading[year].first);
+        appendCell(row, item.new, "new", item.marks, stockCode, year + 1, reading[year + 1].first);
         fragment.append(row);
       }
       display.append(fragment);
       visible = end;
       more.hidden = visible >= changes.length;
+      showAll.hidden = more.hidden;
     }
-    more.addEventListener("click", addRows);
-    addRows();
+    more.addEventListener("click", () => addRows(visible + 36));
+    showAll.addEventListener("click", () => addRows(changes.length));
+    addRows(36);
   };
   worker.onerror = () => {
     worker.terminate();

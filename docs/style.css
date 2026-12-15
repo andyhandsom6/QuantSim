@@ -71,7 +71,10 @@ progress { width: 100%; height: .68rem; margin: .95rem 0 1.15rem; accent-color: 
 .import-control { display: inline-block; }
 .import-control input { width: 1px; height: 1px; overflow: hidden; position: absolute; opacity: 0; }
 .review-top, .review-nav, .review-title { display: flex; align-items: center; gap: .6rem; }
-.review-top { justify-content: space-between; margin-bottom: .65rem; }
+.review-top { justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
+.review-nav { flex-wrap: wrap; }
+.review-filter { display:flex; align-items:center; gap:.4rem; color:var(--muted); font-size:.88rem; }
+.review-filter select { width:auto; max-width:13rem; padding:.35rem .55rem; }
 .review-title { flex-wrap: wrap; margin: .55rem 0 1rem; }
 .review-title h1 { font-size: clamp(1.5rem,3vw,2rem); }
 .review-title span { color: var(--muted); font-size: .9rem; }
@@ -83,9 +86,7 @@ progress { width: 100%; height: .68rem; margin: .95rem 0 1.15rem; accent-color: 
 .report-tools { display: flex; gap: .55rem; align-items: center; }
 .report-tools select { min-width: 0; flex: 1; width: auto; font-size: .86rem; padding: .34rem; }
 .report-text { height: min(68vh,780px); overflow-y: auto; overscroll-behavior: contain; padding: 0 .85rem; }
-.report-page { padding: .9rem 0; border-bottom: 1px solid var(--edge); }
-.report-page h3 { font-size: .85rem; font-weight: 650; color: var(--muted); margin: 0 0 .5rem; }
-.report-page p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .98rem; line-height: 1.7; }
+.layout-report .text-page p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .98rem; line-height: 1.7; }
 .score-form { gap: .6rem; }
 .rubric { font-size: .83rem; color: var(--muted); border-bottom: 1px solid var(--edge); padding: .22rem 0 .65rem; }
 .rubric summary { color: var(--teal); cursor: pointer; font-weight: 650; }
@@ -113,10 +114,11 @@ legend { font-size: .94rem; font-weight: 680; padding-top: .35rem; }
 }
 .reader-modes { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.7rem; }
 .reader-modes button[aria-pressed="true"] { background:var(--light-teal); color:#104e47; border-color:#95c6bc; font-weight:650; }
-.pdf-paper { background:#f1f5f5; padding:0 .36rem; }
-.pdf-page-image { display:block; max-width:none; background:white; }
-.pdf-links { display:flex; flex-wrap:wrap; gap:.75rem; }
-.pdf-status { padding:.8rem .3rem; }
+.pdf-paper { background:#f1f5f5; padding:0 .36rem; position:relative; }
+.pdf-page { width:var(--pdf-page-width, 100%); margin:0 0 .75rem; }
+.pdf-page-image { display:block; width:100%; aspect-ratio:auto 1050 / 1485; background:white; }
+.pdf-page figcaption { padding:.24rem .35rem; color:var(--muted); font-size:.82rem; text-align:center; }
+.pdf-status { display:block; padding:.8rem .3rem; }
 .pdf-tools { display:grid; grid-template-columns:auto minmax(4rem,1fr) auto minmax(4.8rem,auto); gap:.25rem; }
 .pdf-tools button { font-size:.76rem; padding:.35rem .38rem; }
 .pdf-tools select { width:100%; font-size:.76rem; }
@@ -130,6 +132,7 @@ legend { font-size: .94rem; font-weight: 680; padding-top: .35rem; }
 .diff-output { max-height:65vh; overflow:auto; }
 .diff-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .diff-headings { gap:.6rem; }
+.diff-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
 .diff-cell { min-width:0; padding:.5rem .65rem; overflow-wrap:anywhere; border-bottom:1px solid var(--edge); }
 .diff-cell:empty { background:#f9fbfb; }
 .diff-cell p { font-size:.9rem; margin:.15rem 0; white-space:pre-wrap; }
