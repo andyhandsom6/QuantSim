@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 import sqlite3
 
-from corpus import EXPECTED
+from corpus import EXPECTED, file_hash, load_database
 
 METHODS = ("tfidf_cosine", "shingle5_jaccard", "bge_chunk_cosine")
 
@@ -28,6 +28,7 @@ def check_close(actual, reference, label, tolerance=1e-10):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--database", type=Path, required=True)
+    cli.add_argument("--layout-database", type=Path)
     cli.add_argument("--results", type=Path, required=True)
     args = cli.parse_args()
     with sqlite3.connect(args.database.resolve().as_uri() + "?mode=ro", uri=True) as conn:
@@ -35,12 +36,19 @@ def main():
         source = {(code, year): (date, sha) for code, year, date, sha in conn.execute(
             "SELECT stock_code,fiscal_year,disclosure_date,mda_text_sha256 FROM annual_mda"
         )}
+    if args.layout_database:
+        docs, _ = load_database(args.database, args.layout_database)
+        assert {(d.code, d.year): d.date for d in docs} == {key: date for key, (date, _) in source.items()}
+        source = {(d.code, d.year): (d.date, d.text_sha256) for d in docs}
+        normalized = {(d.code, d.year): d.clean_sha256 for d in docs}
     manifest = {(r["stock_code"], int(r["fiscal_year"])): r for r in csv_rows(args.results / "document_manifest.csv")}
     assert manifest.keys() == source.keys()
     assert len(manifest) == 1998
     for k, (date, sha) in source.items():
         m = manifest[k]
         assert m["disclosure_date"] == date and m["mda_text_sha256"] == sha
+        if args.layout_database:
+            assert m["normalized_text_sha256"] == normalized[k]
         assert int(m["bge_input_tokens"]) == int(m["bge_encoded_tokens"])
         assert int(m["bge_chunks_possible"]) == int(m["bge_chunks_encoded"])
     pairs = {}
@@ -91,6 +99,7 @@ def main():
     assert metadata["bge_encoded_windows"] == sum(int(r["bge_chunks_encoded"]) for r in manifest.values())
     with args.database.open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == metadata["input_db_sha256"]
+    assert metadata.get("layout_db_sha256") == (file_hash(args.layout_database) if args.layout_database else None)
     for name, expected in metadata["source_code_sha256"].items():
         digest = hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
         assert digest == expected, name

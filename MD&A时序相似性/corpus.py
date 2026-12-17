@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 import hashlib
+from html import unescape
 import json
 import re
 import sqlite3
@@ -16,6 +17,11 @@ SPACE = re.compile(r"\s+")
 WINDOW = re.compile(r"(?<!\d)\.|\.(?!\d)|[!?。！？;；\n]+")
 FEATURE = re.compile(r"[a-z]+|[\u3400-\u9fff]|[+-]?\d+(?:[,\.]\d+)*[%‰]?")
 WORD = re.compile(r"[\u3400-\u9fffa-z0-9]")
+CJK = re.compile(r"[\u3400-\u9fff]")
+TABLE_DIVIDER = re.compile(r"\|(?:[ :\-]*\|)+")
+HEADING_MARKER = re.compile(r"^ {0,3}#{1,6}\s+", re.M)
+PICTURE_MARKER = re.compile(r"<!-- (?:Start|End) of picture text -->")
+LINE_BREAK = re.compile(r"<br\s*/?>", re.I)
 
 
 @dataclass(frozen=True)
@@ -38,8 +44,12 @@ class Document:
 
 def normalize(text):
     """Strip PDF control glyphs and isolated numerical rows. Preserve narrative numbers."""
+    return normalize_pages(text.split("\n\n"))
+
+
+def normalize_pages(pages):
     output = []
-    for page in text.split("\n\n"):
+    for page in pages:
         lines = []
         for line in page.splitlines():
             line = SPACE.sub(" ", CONTROL.sub("", unicodedata.normalize("NFKC", line))).strip().casefold()
@@ -48,6 +58,21 @@ def normalize(text):
         if lines:
             output.append(" ".join(lines))
     return "\n".join(output)
+
+
+def markdown_to_text(markdown):
+    """Discard rendering syntax and retain headings, prose and table cells in reading order."""
+    markdown = PICTURE_MARKER.sub("", markdown)
+    markdown = HEADING_MARKER.sub("", markdown).replace("**", "")
+    lines = []
+    for line in markdown.splitlines():
+        line = line.strip()
+        if TABLE_DIVIDER.fullmatch(line):
+            continue
+        if line.startswith("|") and line.endswith("|"):
+            line = " ".join(cell.strip() for cell in line.split("|")[1:-1])
+        lines.append(unescape(LINE_BREAK.sub(" ", line)))
+    return "\n".join(lines)
 
 
 def file_hash(file):
@@ -66,7 +91,43 @@ def encoder_signature(model_dir, dtype):
                                         sort_keys=True).encode()).hexdigest()
 
 
-def load_database(path):
+def attach_layout(connection, path, layout_path):
+    connection.execute("ATTACH DATABASE ? AS layout", (Path(layout_path).resolve().as_uri() + "?mode=ro",))
+    source_sha = connection.execute("SELECT value FROM layout.metadata WHERE key='source_sha256'").fetchone()
+    if source_sha != (file_hash(path),):
+        raise ValueError("The layout database references a different original corpus")
+    invalid = connection.execute("""
+        SELECT a.stock_code, a.fiscal_year FROM annual_mda a
+        LEFT JOIN layout.reports r USING (stock_code,fiscal_year)
+        WHERE r.stock_code IS NULL OR r.source_pdf_sha256 != a.source_pdf_sha256
+            OR r.first_pdf_page != a.pdf_start_page OR r.last_pdf_page != a.pdf_end_page
+            OR r.pdf_verified != 1 OR r.status NOT IN ('processed','legacy_only')
+        LIMIT 1
+    """).fetchone()
+    if invalid or connection.execute("SELECT count(*) FROM layout.reports").fetchone() != (1998,):
+        raise ValueError(f"Invalid layout report coverage: {invalid}")
+
+
+def read_layout_document(connection, row):
+    code, name, year, date, url = row[:5]
+    heading, first_page, last_page = row[9:12]
+    pages = connection.execute("""
+        SELECT pdf_page,markdown,output_method FROM layout.pages
+        WHERE stock_code=? AND fiscal_year=? ORDER BY pdf_page
+    """, (code, year)).fetchall()
+    if [p[0] for p in pages] != list(range(first_page, last_page + 1)):
+        raise ValueError(f"Invalid layout page coverage: {code} {year}")
+    original = "\n\n".join(markdown for _, markdown, _ in pages)
+    plain_pages = [markdown_to_text(md) if method == "layout" else md for _, md, method in pages]
+    cleaned = normalize_pages(plain_pages)
+    extraction = "layout_markdown_v2" if any(method == "layout" for _, _, method in pages) else "legacy_only_v2"
+    ocr_pages = sum(method == "legacy_ocr" for _, _, method in pages)
+    return Document(code, name, year, date, url, hashlib.sha256(original.encode()).hexdigest(),
+                    hashlib.sha256(cleaned.encode()).hexdigest(), sum(len(CJK.findall(p)) for p in plain_pages),
+                    extraction, ocr_pages, heading, first_page, last_page, cleaned)
+
+
+def load_database(path, layout_path=None):
     query = """
     WITH ocr AS (
         SELECT stock_code, fiscal_year, count(*) AS pages
@@ -81,6 +142,8 @@ def load_database(path):
     """
     docs = []
     with sqlite3.connect(Path(path).resolve().as_uri() + "?mode=ro", uri=True) as connection:
+        if layout_path is not None:
+            attach_layout(connection, path, layout_path)
         coverage = dict(connection.execute("SELECT fiscal_year,count(*) FROM mda_annual_pairs GROUP BY fiscal_year"))
         if coverage != EXPECTED:
             raise ValueError(f"Unexpected original dataset coverage: {coverage}")
@@ -88,11 +151,15 @@ def load_database(path):
             text = row[-1]
             if hashlib.sha256(text.encode()).hexdigest() != row[5]:
                 raise ValueError(f"Source text failed SHA-256 check: {row[:3]}")
-            cleaned = normalize(text)
-            if not cleaned or len(cleaned) < 1000:
+            if layout_path is None:
+                cleaned = normalize(text)
+                clean_sha = hashlib.sha256(cleaned.encode()).hexdigest()
+                doc = Document(*row[:6], clean_sha, *row[6:-1], cleaned)
+            else:
+                doc = read_layout_document(connection, row)
+            if len(doc.text) < 1000:
                 raise ValueError(f"Unexpectedly short normalized document: {row[:3]}")
-            clean_sha = hashlib.sha256(cleaned.encode()).hexdigest()
-            docs.append(Document(*row[:6], clean_sha, *row[6:-1], cleaned))
+            docs.append(doc)
         absences = connection.execute("SELECT stock_code,fiscal_year,reason,source_url FROM report_absence ORDER BY fiscal_year").fetchall()
     if len(docs) != 1998 or len({(d.code, d.year) for d in docs}) != 1998:
         raise ValueError("Expected exactly 1,998 distinct source documents")

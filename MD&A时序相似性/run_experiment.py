@@ -17,9 +17,9 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from corpus import EXPECTED, encoder_signature, file_hash, load_database, model_hashes, normalize
+from corpus import EXPECTED, file_hash, load_database, model_hashes, normalize
 from lexical import compute, score_texts
-from semantic import BGE, collect, compare, encode_short
+from semantic import BACKEND, BACKEND_PACKAGES, BGE, collect, compare, encode_short, encoder_signature
 
 ROOT = Path(__file__).resolve().parent
 METHODS = ("tfidf_cosine", "shingle5_jaccard", "bge_chunk_cosine")
@@ -40,12 +40,12 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def read_lexical_cache(path, database_hash):
+def read_lexical_cache(path, database_hash, layout_hash):
     with gzip.open(path, "rt", encoding="utf-8") as f:
         payload = json.load(f)
     signatures = (payload["database_sha256"], payload["corpus_py_sha256"], payload["lexical_py_sha256"])
     current = (database_hash, file_hash(ROOT / "corpus.py"), file_hash(ROOT / "lexical.py"))
-    if signatures != current:
+    if signatures != current or payload.get("layout_db_sha256") != layout_hash:
         raise ValueError("Lexical cache was built from a different database or source version")
     scores = {(code, year): score for code, year, score in payload["scores"]}
     return scores, payload["idf_weights_squared"], payload["idf_default_squared"]
@@ -200,6 +200,7 @@ def emit_pairs(output, scores, docs, embedded):
 def main():
     setup = argparse.ArgumentParser(description=__doc__)
     setup.add_argument("--database", type=Path, required=True)
+    setup.add_argument("--layout-database", type=Path)
     setup.add_argument("--model-dir", type=Path, required=True)
     setup.add_argument("--output", type=Path, required=True)
     setup.add_argument("--cache", type=Path, required=True)
@@ -217,12 +218,13 @@ def main():
     start = time.monotonic()
     started_at = datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
     source_hash = file_hash(config.database)
+    layout_hash = file_hash(config.layout_database) if config.layout_database else None
     model_files = model_hashes(config.model_dir)
     if model_files != CHECKPOINT:
         raise ValueError(f"The source model files do not match the verified checkpoint: {model_files}")
-    docs, absent = load_database(config.database)
+    docs, absent = load_database(config.database, config.layout_database)
     if config.lexical_cache:
-        lexical, weights, default = read_lexical_cache(config.lexical_cache, source_hash)
+        lexical, weights, default = read_lexical_cache(config.lexical_cache, source_hash, layout_hash)
     else:
         lexical, weights, default = compute(docs, config.workers)
     model = BGE(config.model_dir, config.dtype)
@@ -245,15 +247,18 @@ def main():
         "start_at": started_at, "end_at": datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
         "runtime_seconds": round(time.monotonic() - start, 3), "python_version": platform.python_version(),
         "platform": platform.platform(), "packages": {p: importlib.metadata.version(p)
-            for p in ("jieba", "numpy", "mlx", "mlx-embeddings", "tokenizers")},
+            for p in ("jieba", "numpy", "tokenizers", *BACKEND_PACKAGES)},
         "input_db_filename": config.database.name, "input_db_sha256": source_hash,
+        "layout_db_filename": config.layout_database.name if config.layout_database else None,
+        "layout_db_sha256": layout_hash,
         "source_code_sha256": {name: file_hash(ROOT / name) for name in (
-            "corpus.py", "lexical.py", "semantic.py", "run_experiment.py", "contrast_cases.json")},
+            "corpus.py", "lexical.py", "semantic.py", f"semantic_{BACKEND}.py", "run_experiment.py", "contrast_cases.json")},
         "documents": len(docs), "idf_reference_fiscal_year": 2022, "idf_reference_documents": 499,
         "idf_reference_vocabulary": len(weights), "idf_unseen_term_weight": math.sqrt(default),
         "pairs_by_current_fiscal_year": {year: len(rows) for year, rows in groups.items()},
         "model": MODEL, "model_files_sha256": model_files, "weights_source": "https://www.modelscope.cn/models/BAAI/bge-small-zh-v1.5",
-        "bge_dtype": config.dtype, "bge_content_tokens_per_chunk_limit": config.chunk_tokens, "bge_max_windows_per_doc": config.max_windows,
+        "bge_backend": BACKEND, "bge_dtype": config.dtype,
+        "bge_content_tokens_per_chunk_limit": config.chunk_tokens, "bge_max_windows_per_doc": config.max_windows,
         "bge_batch_size": config.batch_size, "bge_dimension": model.args.hidden_size,
         "bge_kernel_max_abs_difference": model.max_kernel_difference,
         "bge_precision_probe_max_cosine_difference": model.max_pooling_cosine_difference,

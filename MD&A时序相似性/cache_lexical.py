@@ -12,13 +12,15 @@ from lexical import compute
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--database", type=Path, required=True)
+    cli.add_argument("--layout-database", type=Path)
     cli.add_argument("--cache", type=Path, required=True)
     cli.add_argument("--workers", type=int, default=4)
     args = cli.parse_args()
-    docs, _ = load_database(args.database)
+    docs, _ = load_database(args.database, args.layout_database)
     scores, weights, default = compute(docs, args.workers)
     payload = {
         "database_sha256": file_hash(args.database),
+        "layout_db_sha256": file_hash(args.layout_database) if args.layout_database else None,
         "corpus_py_sha256": file_hash(Path(__file__).with_name("corpus.py")),
         "lexical_py_sha256": file_hash(Path(__file__).with_name("lexical.py")),
         "scores": [[code, year, row] for (code, year), row in sorted(scores.items())],

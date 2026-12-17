@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-17",
   "sample_observations": 998,
   "companies": 500,
   "n_revenue_rows": 1999,
@@ -12,14 +12,14 @@
   },
   "standardization": {
     "change_mean": {
-      "tfidf_cosine": 0.07090710794835382,
-      "shingle5_jaccard": 0.6568023691338073,
-      "bge_chunk_cosine": 0.1300477139878494
+      "tfidf_cosine": 0.07180521221590606,
+      "shingle5_jaccard": 0.6989696518181299,
+      "bge_chunk_cosine": 0.12771720795603828
     },
     "change_sd": {
-      "tfidf_cosine": 0.046239526536442595,
-      "shingle5_jaccard": 0.11953208951341335,
-      "bge_chunk_cosine": 0.018422097729201024
+      "tfidf_cosine": 0.04444067274246512,
+      "shingle5_jaccard": 0.10655511770446835,
+      "bge_chunk_cosine": 0.017321039054698364
     }
   },
   "winsor_limits": {
@@ -52,8 +52,8 @@
   },
   "input_sha256": {
     "eastmoney_annual_2022-2025.json.gz": "d9fba6d1a3f89d7ac86226e4caff69ebd482f4a5efdc0e9336d424920926057f",
-    "similarity_2022-2023.csv": "b42fb7aa52bc5adb51647f42a87e7335ffac012d6bb316d51e987061a815e4e5",
-    "similarity_2023-2024.csv": "06c3cc4c58bcf8295d7aca296f10bf0c769e3720d18ae85ea0e89f1c0fdcabab",
-    "similarity_2024-2025.csv": "9876896d8954a4601b50e67740243800c1b70e43a6920db163a02ffcb02cf337"
+    "similarity_2022-2023.csv": "63edf1ae70f24bed1a8c820bb42cb732aea9544ecf0e7b7487a65d38e6be6dff",
+    "similarity_2023-2024.csv": "2a3eb164d8af2012f106582fc5e5e471f3fe6d641a76c504145ae02aaac455d0",
+    "similarity_2024-2025.csv": "51119839ee632fcb62c5b2c4d0e480d94855658badeee36f399d60f7888f9cf3"
   }
 }

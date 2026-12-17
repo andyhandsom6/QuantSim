@@ -3,13 +3,14 @@
 import argparse
 from pathlib import Path
 
-from corpus import encoder_signature, load_database
-from semantic import BGE, collect
+from corpus import load_database
+from semantic import BGE, collect, encoder_signature
 
 
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--database", type=Path, required=True)
+    args.add_argument("--layout-database", type=Path)
     args.add_argument("--model-dir", type=Path, required=True)
     args.add_argument("--cache", type=Path, required=True)
     args.add_argument("--chunk-tokens", type=int, default=254)
@@ -19,7 +20,7 @@ def main():
     config = args.parse_args()
     if not 1 <= config.chunk_tokens <= 510 or config.max_windows < 0 or config.batch_size < 1:
         args.error("Invalid chunk or batch settings")
-    docs, _ = load_database(config.database)
+    docs, _ = load_database(config.database, config.layout_database)
     model = BGE(config.model_dir, config.dtype)
     result = collect(model, docs, config.cache, encoder_signature(config.model_dir, config.dtype),
                      config.chunk_tokens, config.max_windows, config.batch_size)
