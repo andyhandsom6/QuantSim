@@ -12,6 +12,17 @@
 
 ## 年报数据库
 
+**版面整理版（data-v2）**覆盖 2022–2025 财年 1,998 份报告、63,014 个 MD&A 物理页。数据库的 `reports` 表记录来源与页码，`pages` 表保存逐页 Markdown 和复查标记。[下载 SQLite 压缩包](https://github.com/andyhandsom6/QuantSim/releases/download/data-v2/csi-a500-mda-layout-2022-2025.sqlite3.gz) · [发布说明、覆盖清单与疑难页清单](https://github.com/andyhandsom6/QuantSim/releases/tag/data-v2)
+
+```bash
+gzip -dc csi-a500-mda-layout-2022-2025.sqlite3.gz > 'MD&A整理版.sqlite3'
+shasum -a 256 'MD&A整理版.sqlite3'
+```
+
+版面整理版解压后的 SHA-256 为 `e40a8c95b2dcc84fce52f4ecd2de3ebfd91eeae6ce29bee4a35fdb86fe85d05e`。
+
+### 原始实验数据（data-v1）
+
 [下载 SQLite 数据快照](https://github.com/andyhandsom6/QuantSim/releases/tag/data-v1)。数据覆盖 2022–2025 财年，共 1,998 篇 MD&A，可得到 1,498 个相邻财年配对。报告来源及缺报记录见相似度结果目录。
 
 下载 `csi-a500-mda-2022-2025.sqlite3.gz` 后，在仓库根目录解压为现有实验脚本使用的文件名。
