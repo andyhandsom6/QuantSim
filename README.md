@@ -8,8 +8,11 @@
 | --- | --- |
 | 样本和来源 | [四年齐全公司](analysis/inputs/balanced_companies.csv) · [年报清单](data/download_manifest.csv) |
 | 相似度 | [汇总](analysis/results/similarity/method_summary.csv) · [2022–2023](analysis/results/similarity/similarity_2022-2023.csv) · [2023–2024](analysis/results/similarity/similarity_2023-2024.csv) · [2024–2025](analysis/results/similarity/similarity_2024-2025.csv) |
+| 模拟人工评分结果 | [评分表](analysis/results/ratings/simulated_human_ratings.csv) · [抽样清单](analysis/results/ratings/sample_manifest.csv) |
 | 回归 | [OLS](analysis/results/regression/ols_results.csv) · [跨年预测](analysis/results/regression/temporal_holdout.csv) |
 | 算法 | [TF-IDF 与 Jaccard](analysis/code/lexical.py) · [BGE](analysis/code/semantic.py) · [营收回归](analysis/code/regress_revenue.py) |
+
+模拟人工评分由 AI 按原四维评分表生成，覆盖 50 家公司、150 组相邻财年。
 
 ## 复跑
 
