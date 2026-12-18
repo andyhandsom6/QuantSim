@@ -1,0 +1,72 @@
+{
+  "basket": "932000",
+  "basket_date": "20261216",
+  "companies": 2000,
+  "requested_company_years": 8000,
+  "download_status": {
+    "downloaded": 7750,
+    "unresolved_report": 250
+  },
+  "unresolved_before_listing": 250,
+  "pdf_bytes": 26364436668,
+  "database_bytes": 783372288,
+  "yearly_columns": [
+    "year",
+    "downloaded_pdfs",
+    "extracted_reports",
+    "review_reports",
+    "mda_pages",
+    "ocr_pages",
+    "table_pages",
+    "flagged_pages"
+  ],
+  "yearly": [
+    [
+      2022,
+      1849,
+      1849,
+      0,
+      50069,
+      104,
+      30446,
+      563
+    ],
+    [
+      2023,
+      1938,
+      1938,
+      0,
+      53841,
+      73,
+      32847,
+      272
+    ],
+    [
+      2024,
+      1967,
+      1967,
+      0,
+      56015,
+      88,
+      33510,
+      364
+    ],
+    [
+      2025,
+      1996,
+      1996,
+      0,
+      55871,
+      198,
+      31990,
+      315
+    ]
+  ],
+  "page_methods": {
+    "empty": 7,
+    "layout": 213820,
+    "native_fallback": 1506,
+    "ocr": 463
+  },
+  "reports_requiring_review": []
+}

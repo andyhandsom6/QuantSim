@@ -1,0 +1,10 @@
+﻿fiscal_pair,sample,method_a,method_b,n,spearman_rho,bottom_per_method,bottom_shared,bottom_overlap_fraction
+2022-2023,balanced_four_year,tfidf_cosine,shingle5_jaccard,1849,0.7025879356490498,185,72,0.3891891891891892
+2022-2023,balanced_four_year,tfidf_cosine,bge_chunk_cosine,1849,0.7313059832746148,185,106,0.572972972972973
+2022-2023,balanced_four_year,shingle5_jaccard,bge_chunk_cosine,1849,0.7800749800533467,185,98,0.5297297297297298
+2023-2024,balanced_four_year,tfidf_cosine,shingle5_jaccard,1849,0.7051635872349771,185,76,0.41081081081081083
+2023-2024,balanced_four_year,tfidf_cosine,bge_chunk_cosine,1849,0.711229112489253,185,93,0.5027027027027027
+2023-2024,balanced_four_year,shingle5_jaccard,bge_chunk_cosine,1849,0.7685899505315406,185,93,0.5027027027027027
+2024-2025,balanced_four_year,tfidf_cosine,shingle5_jaccard,1849,0.7071179226398263,185,68,0.3675675675675676
+2024-2025,balanced_four_year,tfidf_cosine,bge_chunk_cosine,1849,0.7517238616265117,185,91,0.4918918918918919
+2024-2025,balanced_four_year,shingle5_jaccard,bge_chunk_cosine,1849,0.7417113345777488,185,88,0.4756756756756757

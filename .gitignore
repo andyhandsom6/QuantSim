@@ -9,3 +9,8 @@ rerun_results/
 *.sqlite3-shm
 *.sqlite3-wal
 *.sqlite3.gz
+*.sqlite3.zst
+*.part
+*.download
+
+!analysis/inputs/corpus_corrections.sqlite3

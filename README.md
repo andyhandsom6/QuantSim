@@ -1,37 +1,24 @@
 # QuantSim
 
-[打开人工评分网页](https://andyhandsom6.github.io/QuantSim/) · [评分说明](评分网页/使用与复现.md)
+[下载完整项目](https://github.com/andyhandsom6/QuantSim/releases/latest/download/QuantSim-CSI2000.zip) · [人工评分](https://andyhandsom6.github.io/QuantSim/) · [一键发布](https://github.com/andyhandsom6/QuantSim/actions/workflows/release.yml)
 
-北大 AI 投资课程项目。以 2024 年首批中证 A500 成分股为固定股票篮子，研究同一家公司相邻财年年报管理层讨论与分析（MD&A）的文本变化。
+中证 2000 年报 MD&A 时序相似性。2022–2025 年共 **7,750 份** MD&A，其中 **1,849 家**四年齐全，计算了 **5,547 对**年报相似度，并跑了 **3,682 条**下一财年营收增长回归。
 
-| 内容 | 位置 |
+| 内容 | 查看 |
 | --- | --- |
-| 2022–2023、2023–2024、2024–2025 三期相似度与指标对比 | [相似度结果](MD%26A时序相似性/results) |
-| TF-IDF、五单元 Jaccard、BGE 分块比较的实现与复跑方法 | [相似度实验记录](MD%26A时序相似性/实验记录.md) |
-| 下一财年营收增速回归、样本和时间留出检验 | [回归实验记录](MD%26A时序相似性/回归/回归实验记录.md) |
+| 样本和来源 | [四年齐全公司](analysis/inputs/balanced_companies.csv) · [年报清单](data/download_manifest.csv) |
+| 相似度 | [汇总](analysis/results/similarity/method_summary.csv) · [2022–2023](analysis/results/similarity/similarity_2022-2023.csv) · [2023–2024](analysis/results/similarity/similarity_2023-2024.csv) · [2024–2025](analysis/results/similarity/similarity_2024-2025.csv) |
+| 回归 | [OLS](analysis/results/regression/ols_results.csv) · [跨年预测](analysis/results/regression/temporal_holdout.csv) |
+| 算法 | [TF-IDF 与 Jaccard](analysis/code/lexical.py) · [BGE](analysis/code/semantic.py) · [营收回归](analysis/code/regress_revenue.py) |
 
-2026 年 12 月 17 日使用版面整理库重跑了 1,498 个相邻财年配对、15 项 OLS 和时间留出检验。后续的相似度、BGE 编码和回归在 `mirros` 上执行，数据与运行目录放在 `~/nas/lianqi/`。
+## 复跑
 
-## 年报数据库
-
-**版面整理版（data-v2）**覆盖 2022–2025 财年 1,998 份报告、63,014 个 MD&A 物理页。数据库的 `reports` 表记录来源与页码，`pages` 表保存逐页 Markdown 和复查标记。[下载 SQLite 压缩包](https://github.com/andyhandsom6/QuantSim/releases/download/data-v2/csi-a500-mda-layout-2022-2025.sqlite3.gz) · [发布说明、覆盖清单与疑难页清单](https://github.com/andyhandsom6/QuantSim/releases/tag/data-v2)
-
-```bash
-gzip -dc csi-a500-mda-layout-2022-2025.sqlite3.gz > 'MD&A整理版.sqlite3'
-shasum -a 256 'MD&A整理版.sqlite3'
-```
-
-版面整理版解压后的 SHA-256 为 `e40a8c95b2dcc84fce52f4ecd2de3ebfd91eeae6ce29bee4a35fdb86fe85d05e`。
-
-### 复现所需的来源数据库（data-v1）
-
-复跑程序用来源库读取披露日、公司和缺报记录，并核验版面整理库对应的报告版本。相似度正文来自 `data-v2`。[下载来源数据库](https://github.com/andyhandsom6/QuantSim/releases/download/data-v1/csi-a500-mda-2022-2025.sqlite3.gz)
-
-下载 `csi-a500-mda-2022-2025.sqlite3.gz` 后，在仓库根目录解压为现有实验脚本使用的文件名。
+在 mirros 的 Linux CUDA 环境中安装 [相似度依赖](analysis/requirements-similarity.txt) 和 [回归依赖](analysis/requirements-regression.txt)，分别用 `QUANTSIM_SIM_PYTHON` 和 `QUANTSIM_REGRESSION_PYTHON` 指定解释器。从项目根目录执行：
 
 ```bash
-gzip -dc csi-a500-mda-2022-2025.sqlite3.gz > '中证A500首批样本_MD&A_2022-2025.sqlite3'
-shasum -a 256 '中证A500首批样本_MD&A_2022-2025.sqlite3'
+bash analysis/run_analysis.sh rerun_results
 ```
 
-SQLite 文件的 SHA-256 为 `35268c2bb676f783b2c8c3d7e79102894a3cf6b3599398542e54ec4f482d4644`。
+## 发布
+
+打开 [Publish QuantSim](https://github.com/andyhandsom6/QuantSim/actions/workflows/release.yml)，点击 **Run workflow**。发布包包含 SQLite、代码、营收快照和结果。

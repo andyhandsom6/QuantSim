@@ -1,0 +1,73 @@
+{
+  "start_at": "2026-12-17T21:22:50+08:00",
+  "end_at": "2026-12-17T21:24:21+08:00",
+  "runtime_seconds": 90.7,
+  "python_version": "3.11.13",
+  "platform": "Linux-6.8.0-85-generic-x86_64-with-glibc2.35",
+  "packages": {
+    "jieba": "0.42.1",
+    "numpy": "2.2.6",
+    "tokenizers": "0.21.2",
+    "torch": "2.6.0",
+    "transformers": "4.55.2",
+    "safetensors": "0.6.2"
+  },
+  "input_db_filename": "CSI2000-MDA-2022-2025.sqlite3",
+  "input_db_sha256": "62b7215269ba68f552d909425f89246a63185c9476c5441b47293777469a6f11",
+  "correction_db_sha256": "7bb79b3a2579a216843e4c492879c5bfe96334547854d98b621be2b58334a7be",
+  "constituents_sha256": "cfe26729b7a8ab2b16fe701234a4b5cc364f5aee43fbf471150a2bc16a754d44",
+  "layout_db_filename": null,
+  "layout_db_sha256": null,
+  "source_code_sha256": {
+    "corpus.py": "a5dbbb4e43eee53517707e59237c6f12401e17447e5de4ed23f1f342dad5c4c8",
+    "sample.py": "2c0d19396d39f04fef4bff5e02e07053f12d5d06004416f3e2c69e01042a4130",
+    "lexical.py": "0d155e098aba5f64f8333ec27017de015c2d00daa49c0538886ba960157a2ddc",
+    "semantic.py": "003b377917a013dc2542dd46c4d3034f454445595b1af13c273be843c6531a2d",
+    "semantic_torch.py": "ca0865766430a22f2b6bf9e8bee985a50de9b0d5c09c9c20d71aec3af2f27abe",
+    "run_experiment.py": "7169a0afb2dd17141dc317f6edc6f2486c132bcfd6ed1a9829f037c30ccb2443",
+    "contrast_cases.json": "b27611bb7c340d74b968cce68688bf93b278bd5bffd3286aec8fab3e1264a85a"
+  },
+  "documents": 7396,
+  "idf_reference_fiscal_year": 2022,
+  "idf_reference_documents": 1849,
+  "idf_reference_vocabulary": 119053,
+  "idf_unseen_term_weight": 8.52294091807237,
+  "pairs_by_current_fiscal_year": {
+    "2023": 1849,
+    "2024": 1849,
+    "2025": 1849
+  },
+  "model": "BAAI/bge-small-zh-v1.5",
+  "model_files_sha256": {
+    "config.json": "3853a7979202c348751b753e36f579c41d8da7d36af617d3d907e1fc9b441f2a",
+    "model.safetensors": "354763b9b1357bc9c44f62c6be2276321081ed2567773608c0d0785b61d5a026",
+    "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26"
+  },
+  "weights_source": "https://www.modelscope.cn/models/BAAI/bge-small-zh-v1.5",
+  "bge_backend": "torch",
+  "bge_dtype": "bfloat16",
+  "bge_content_tokens_per_chunk_limit": 254,
+  "bge_max_windows_per_doc": 0,
+  "bge_batch_size": 128,
+  "bge_dimension": 512,
+  "bge_kernel_max_abs_difference": 5.066394805908203e-07,
+  "bge_precision_probe_max_cosine_difference": 5.030632019042969e-05,
+  "bge_encoded_windows": 735650,
+  "bge_token_coverage_totals": {
+    "full": 185921079,
+    "encoded": 185921079
+  },
+  "notes": "Fiscal years. Chunk offsets and indices are 0-based. No external API used for scoring.",
+  "published_snapshot": {
+    "input_db_sha256": "2138e8165e4afb6e9670bcf60ff0d29f09da86a19e52ad5d81782f065c0847bf",
+    "source_code_sha256": {
+      "corpus.py": "cceb586e2607aee3fd3f659de43fb5d3b45b416d9c50e4b007c677ff60db0643",
+      "sample.py": "2c0d19396d39f04fef4bff5e02e07053f12d5d06004416f3e2c69e01042a4130",
+      "lexical.py": "0d155e098aba5f64f8333ec27017de015c2d00daa49c0538886ba960157a2ddc",
+      "semantic.py": "53de4821762624cfd7d56ed9d55eb909bb48908ef4e6d985b03a3a204fed6211",
+      "semantic_torch.py": "ca0865766430a22f2b6bf9e8bee985a50de9b0d5c09c9c20d71aec3af2f27abe",
+      "run_experiment.py": "7169a0afb2dd17141dc317f6edc6f2486c132bcfd6ed1a9829f037c30ccb2443",
+      "contrast_cases.json": "b27611bb7c340d74b968cce68688bf93b278bd5bffd3286aec8fab3e1264a85a"
+    }
+  }
+}

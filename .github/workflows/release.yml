@@ -1,0 +1,62 @@
+name: Publish QuantSim
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (leave blank to use the selected commit)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quantsim-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the project bundle
+        run: |
+          set -euo pipefail
+          read -r corpus_tag corpus_asset < <(python3 -c 'import json; d=json.load(open("data/corpus.json")); print(d["release"], d["asset"])')
+          mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/package"
+          gh release download "$corpus_tag" --repo "$GITHUB_REPOSITORY" --pattern "$corpus_asset" --dir "$RUNNER_TEMP/source"
+          git archive --prefix=QuantSim/ HEAD README.md analysis code data scripts |
+            tar -xf - -C "$RUNNER_TEMP/package"
+          python3 scripts/restore_corpus.py --archive "$RUNNER_TEMP/source/$corpus_asset" \
+            --output "$RUNNER_TEMP/package/QuantSim/data/CSI2000-MDA-2022-2025.sqlite3"
+          (
+            cd "$RUNNER_TEMP/package"
+            zip -q -r "$RUNNER_TEMP/QuantSim-CSI2000.zip" QuantSim
+          )
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum QuantSim-CSI2000.zip > SHA256SUMS.txt
+          )
+      - name: Publish the GitHub release
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${REQUESTED_TAG:-quantsim-${GITHUB_SHA:0:12}}"
+          [[ "$tag" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]
+          git check-ref-format "refs/tags/$tag"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft > "$RUNNER_TEMP/draft"; then
+            if [[ "$(cat "$RUNNER_TEMP/draft")" != true ]]; then
+              printf 'Release %s is already published.\n' "$tag"
+              exit 0
+            fi
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+              --title 'QuantSim · 中证 2000（2022–2025）' --notes '中证 2000 MD&A 数据集、相似度和营收回归的代码及结果。'
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber \
+            "$RUNNER_TEMP/QuantSim-CSI2000.zip" "$RUNNER_TEMP/SHA256SUMS.txt"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft=false --latest

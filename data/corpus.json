@@ -1,0 +1,13 @@
+{
+  "repository": "andyhandsom6/QuantSim",
+  "release": "csi2000-2026.12.18",
+  "asset": "quantsim-csi2000-mda-2022-2025.sqlite3.zst",
+  "archive_sha256": "5a3a5a93f303921e4962b5c8ab3f9c6dd3d867bedafca49e128571f452da605a",
+  "sqlite_sha256": "2138e8165e4afb6e9670bcf60ff0d29f09da86a19e52ad5d81782f065c0847bf",
+  "sqlite_bytes": 783372288,
+  "constituent_date": "2026-12-16",
+  "constituents": 2000,
+  "reports": 7750,
+  "balanced_companies": 1849,
+  "fiscal_years": [2022, 2023, 2024, 2025]
+}

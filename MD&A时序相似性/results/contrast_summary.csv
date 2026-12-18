@@ -1,4 +1,0 @@
-﻿method,n,identity_median,paraphrase_median,fact_change_median,unrelated_median,paraphrase_beats_fact_change,paraphrase_ties_fact_change,paraphrase_beats_unrelated
-tfidf_cosine,16,1.0,0.03905486626820229,0.7956069220432391,0.008240011315338735,0,0,16
-shingle5_jaccard,16,1.0,0.0,0.4986922406277245,0.0,0,0,0
-bge_chunk_cosine,16,1.0,0.7635916173458099,0.936660647392273,0.47346965968608856,0,0,16

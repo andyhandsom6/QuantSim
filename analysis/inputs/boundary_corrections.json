@@ -1,0 +1,21 @@
+{
+  "301256-2025": {
+    "sha256": "e39c51630ed89f65ea2ff77591d98659ecea9776a7654b7d877b65c0332ea064",
+    "start": [
+      14,
+      210,
+      88
+    ],
+    "stop": [
+      40,
+      194,
+      89
+    ],
+    "force_ocr": true,
+    "original_pdf_pages": [
+      5,
+      6
+    ],
+    "reason": "Pages 5–6 are the table of contents. The OCR chapter title is on physical page 14 and the next chapter starts on page 40."
+  }
+}

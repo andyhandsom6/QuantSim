@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-17",
+  "sample_observations": 3682,
+  "companies": 1845,
+  "n_revenue_rows": 7396,
+  "revenue_sources": {
+    "Eastmoney F10": 7395,
+    "annual report PDF": 1
+  },
+  "income_checks": {
+    "matched": 7395,
+    "statement missing": 1
+  },
+  "yoy_checks": {
+    "matched": 5545,
+    "no comparison": 1851
+  },
+  "sample_by_signal_year": {
+    "2023": 1838,
+    "2024": 1844
+  },
+  "signal_status_counts": {
+    "FY2026 outcome pending": 1849,
+    "future revenue disclosure not after signal": 14,
+    "included": 3682,
+    "missing current growth or nonpositive current revenue": 2
+  },
+  "standardization": {
+    "change_mean": {
+      "tfidf_cosine": 0.07649086962895271,
+      "shingle5_jaccard": 0.6434725016841524,
+      "bge_chunk_cosine": 0.12813396422051873
+    },
+    "change_sd": {
+      "tfidf_cosine": 0.05642649470674324,
+      "shingle5_jaccard": 0.12155147007717895,
+      "bge_chunk_cosine": 0.018702770920060462
+    }
+  },
+  "winsor_limits": {
+    "next_growth_pct": {
+      "2023": [
+        -54.011756107525606,
+        91.31063382047219
+      ],
+      "2024": [
+        -47.59680689141527,
+        97.59358949096851
+      ]
+    },
+    "growth_pct": {
+      "2023": [
+        -55.90317740387891,
+        119.67384581406246
+      ],
+      "2024": [
+        -53.980215263365096,
+        91.15453479116859
+      ]
+    }
+  },
+  "package_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "input_sha256": {
+    "eastmoney_annual_2022-2025.json.gz": "752d718a2bb8603ad44dee8d30fbf5fcb0a1db0bcfa64cc60f35ba8202f66984",
+    "similarity_2022-2023.csv": "580aba91b6febcbc3d88a55cc988548e6661395d648cde878b6fe68e47dfa2c4",
+    "similarity_2023-2024.csv": "c2c6d3626ee958f3779fda7e2f5408a5ab903abd5258e633970a6041a1681c76",
+    "similarity_2024-2025.csv": "690dd619951a3c5b484a5e7777c31eb2e98811dc308bc915a73f69746fca6609",
+    "revenue_confirmations.csv": "4676f3333347aeb699d1af515e1b5f35631112596795fc7575a3bfc261192e97"
+  }
+}
