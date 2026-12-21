@@ -12,7 +12,7 @@
 | 回归 | [OLS](analysis/results/regression/ols_results.csv) · [跨年预测](analysis/results/regression/temporal_holdout.csv) |
 | 算法 | [TF-IDF 与 Jaccard](analysis/code/lexical.py) · [BGE](analysis/code/semantic.py) · [营收回归](analysis/code/regress_revenue.py) |
 
-人工评分覆盖 50 家公司、150 组相邻财年。
+人工评分覆盖 30 家公司、90 组相邻财年。
 
 ## 复跑
 
